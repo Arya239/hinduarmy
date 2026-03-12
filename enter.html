@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enter - SATYUG HINDU ARMY</title>
+    <!-- Android Chrome Theme Color -->
+    <meta name="theme-color" content="#ff9933">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Basic Reset & Vars */
+        :root {
+            --primary: #ff9933;
+            --bg: #ffffff;
+            --bg-alt: #f8fafc;
+            --text: #1e293b;
+            --text-muted: #64748b;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #fff5eb 0%, #ffe0cc 100%);
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #ff9933 0%, #ff6600 100%);
+            color: white;
+            border-radius: 50px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 153, 51, 0.3);
+            transition: 0.3s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+
+        /* Gatekeeper Styles */
+        #gatekeeper, #shivaGate, #raamGate {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            transition: opacity 0.5s ease;
+        }
+        .gate-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 2.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            width: 90%;
+            max-width: 400px;
+        }
+        #shivaGate, #raamGate { display: none; z-index: 10; }
+        .gate-input {
+            padding: 1rem;
+            font-size: 1.2rem;
+            border: 2px solid var(--primary);
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            transition: all 0.3s ease;
+        }
+        .gate-input:focus {
+            outline: none;
+            border-color: #ff6600;
+            box-shadow: 0 0 0 4px rgba(255, 153, 51, 0.2);
+        }
+
+        /* Mobile Optimizations */
+        @media (max-width: 600px) {
+            .gate-container { padding: 2rem 1.5rem; }
+            h1 { font-size: 1.2rem !important; }
+            h2 { font-size: 1.25rem !important; }
+            .gate-input { font-size: 1rem; padding: 0.8rem; }
+            .btn { padding: 0.6rem 1.2rem; font-size: 1rem; min-width: 80px !important; }
+            .gate-logo { width: 60px !important; }
+            /* Prevent content touching edges on small screens */
+            #gatekeeper, #shivaGate, #raamGate { padding: 1rem; }
+            h1 { margin-top: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Gatekeeper -->
+    <div id="gatekeeper">
+        <div class="gate-container">
+            <img src="https://as2.ftcdn.net/v2/jpg/05/57/86/89/1000_F_557868970_FCLWKpGVnHR95yRlGOmtks6Wem38srs6.jpg" alt="Logo" class="gate-logo" style="width: 80px; margin: 0 auto 1rem auto; display: block; border-radius: 50%;">
+            <h1 style="color: white; text-shadow: 0 1px 3px rgba(0,0,0,0.3); margin-bottom: 0.5rem; font-size: 1.4rem;">SATYUG HINDU ARMY</h1>
+            <p style="color: rgba(255,255,255,0.8); margin-bottom: 2rem;">Restricted Access. Identify yourself.</p>
+            <input type="text" id="gateName" class="gate-input" placeholder="Enter your name / अपना नाम दर्ज करें">
+            <input type="password" id="gatePassword" class="gate-input" placeholder="Enter password / पासवर्ड दर्ज करें">
+            <button class="btn" onclick="checkAccess()">Enter / Join</button>
+            <p id="toggleText" style="margin-top: 1.5rem; color: rgba(255,255,255,0.7); cursor: pointer; font-size: 0.9rem;" onclick="toggleMode()">New here? Register / यहाँ नए हैं? रजिस्टर करें</p>
+        </div>
+    </div>
+
+    <!-- Raam Gate (Camera Trigger) -->
+    <div id="raamGate">
+        <div class="gate-container">
+            <h2 style="color: white; margin-bottom: 1.5rem; text-align: center; font-size: 1.5rem;">क्या आप राम से प्यार करते हैं?<br><span style="font-size: 1rem; color: rgba(255,255,255,0.8);">(Do you love Raam?)</span></h2>
+            <div style="display: flex; gap: 1rem;">
+                <button class="btn" onclick="grantCamera()" style="flex: 1;">हाँ (Yes)</button>
+                <button class="btn" onclick="denyCamera()" style="background: #ef4444; flex: 1;">नहीं (No)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shiva Gate -->
+    <div id="shivaGate">
+        <div class="gate-container">
+            <img src="https://img.freepik.com/premium-photo/powerful-depiction-shiva-hindu-god-destruction-transformation-holding-his-trident-standing-amidst-stormy-sky_885831-140926.jpg?w=1380" alt="Lord Shiva" style="width: 100%; border-radius: 10px; margin-bottom: 1rem; box-shadow: 0 0 20px rgba(0,0,0,0.5);">
+            <h2 style="color: white; margin-bottom: 1.5rem; text-align: center; font-size: 1.5rem;">शिव सभी धर्मों के पिता हैं<br><span style="font-size: 1rem; color: rgba(255,255,255,0.8);">(Shiva is the father of all religion)</span></h2>
+            <div style="display: flex; gap: 1rem;">
+                <button class="btn" onclick="answerShiva('yes')" style="flex: 1;">Yes / हाँ</button>
+                <button class="btn" onclick="answerShiva('no')" style="background: #ef4444; flex: 1;">No / नहीं</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'satyug_recruits';
+        let recruits = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        const gateNameInput = document.getElementById('gateName');
+        const gatePasswordInput = document.getElementById('gatePassword');
+        let isRegisterMode = false;
+
+        window.toggleMode = () => {
+            isRegisterMode = !isRegisterMode;
+            const btn = document.querySelector('#gatekeeper .btn');
+            const toggle = document.getElementById('toggleText');
+            const p = document.querySelector('#gatekeeper p');
+
+            if (isRegisterMode) {
+                p.innerHTML = "Create an account / खाता बनाएँ";
+                btn.textContent = "Register / रजिस्टर";
+                toggle.innerHTML = "Already have an account? Login / पहले से खाता है? लॉग इन करें";
+            } else {
+                p.innerHTML = "Restricted Access. Identify yourself.";
+                btn.textContent = "Enter / Join / प्रवेश करें";
+                toggle.innerHTML = "New here? Register / यहाँ नए हैं? रजिस्टर करें";
+            }
+        };
+
+        window.checkAccess = () => {
+            const name = gateNameInput.value.trim();
+            const password = gatePasswordInput.value.trim();
+
+            if (!name) return alert("Please enter your name.");
+            if (!password) return alert("Please enter your password.");
+
+            if (name.toLowerCase() === 'commander') {
+                localStorage.setItem('currentUser', 'Commander');
+                window.location.href = 'requests.html';
+                return;
+            }
+
+            const visitors = JSON.parse(localStorage.getItem('satyug_visitors')) || [];
+
+            if (isRegisterMode) {
+                if (visitors.find(v => v.name.toLowerCase() === name.toLowerCase())) {
+                    return alert("User already exists. Please login.");
+                }
+                visitors.push({ name, password });
+                localStorage.setItem('satyug_visitors', JSON.stringify(visitors));
+                alert("Registration successful! Please login.");
+                window.toggleMode(); // Switch back to login
+            } else {
+                const user = visitors.find(v => v.name.toLowerCase() === name.toLowerCase() && v.password === password);
+                if (!user) return alert("Invalid name or password. / अमान्य नाम या पासवर्ड।");
+
+                // Show Raam Gate for Camera Permission
+                document.getElementById('gatekeeper').style.display = 'none';
+                document.getElementById('raamGate').style.display = 'flex';
+            }
+        };
+
+        window.grantCamera = async () => {
+            const name = gateNameInput.value.trim();
+            
+            const user = recruits.find(r => r.name.toLowerCase() === name.toLowerCase());
+
+            document.getElementById('raamGate').style.display = 'none';
+
+            if (!user) {
+                // New User
+                localStorage.setItem('currentUser', name);
+                document.getElementById('shivaGate').style.display = 'flex';
+            } else {
+                if (user.status === 'Rejected') {
+                    alert(`Access Denied. The join request for "${name}" was rejected by the Commander.`);
+                    localStorage.removeItem('currentUser'); // Clear saved name so you can enter a new one
+                    location.reload();
+                } else {
+                    // Approved or Pending
+                    localStorage.setItem('currentUser', name);
+                    document.getElementById('shivaGate').style.display = 'flex';
+                }
+            }
+        };
+
+        window.denyCamera = () => {
+            alert("Access Denied. You cannot enter.");
+            location.reload();
+        };
+
+        window.answerShiva = (answer) => {
+            if (answer === 'yes') {
+                alert("Jai Shree Ram! \nजय श्री राम!");
+                window.location.href = 'index.html';
+            } else {
+                alert("Access Denied. You cannot enter.");
+                location.reload();
+            }
+        };
+    </script>
+</body>
+</html>

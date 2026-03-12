@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Requests - SATYUG HINDU ARMY</title>
+    <meta name="theme-color" content="#ff9933">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff9933;
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --border: #e2e8f0;
+        }
+        body { font-family: 'Noto Sans', sans-serif; background: var(--bg); color: var(--text); margin: 0; }
+        .admin-container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        
+        /* Stats Cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: white; padding: 1.5rem; border-radius: 1rem; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: space-between; border-left: 5px solid var(--primary); transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+        .stat-info h3 { margin: 0; font-size: 2rem; color: var(--text); font-weight: 800; }
+        .stat-info p { margin: 0; color: #64748b; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-icon { font-size: 2.5rem; opacity: 0.2; }
+
+        /* Tabs Navigation */
+        .tabs { display: flex; gap: 1rem; margin-bottom: 1.5rem; overflow-x: auto; padding-bottom: 5px; scrollbar-width: none; }
+        .tab-btn { padding: 0.8rem 1.5rem; background: white; border: 1px solid var(--border); border-radius: 50px; cursor: pointer; font-weight: bold; color: #64748b; transition: all 0.3s; white-space: nowrap; display: flex; align-items: center; gap: 0.5rem; }
+        .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 10px rgba(255, 153, 51, 0.3); }
+        .tab-btn:hover:not(.active) { background: #f1f5f9; transform: translateY(-1px); }
+
+        .card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            display: none; /* Hidden by default */
+            animation: fadeIn 0.4s ease;
+        }
+        .card.active { display: block; } /* Show active tab */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        h1 { color: var(--primary); text-align: left; margin-bottom: 0; font-weight: 700; }
+        .recruit-item { display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid var(--border); }
+        .recruit-item:last-child { border-bottom: none; }
+        .recruit-info { display: flex; flex-direction: column; }
+        .recruit-name { font-weight: bold; font-size: 1.1rem; }
+        .recruit-phone { color: #64748b; font-size: 0.9rem; }
+        .btn { padding: 0.5rem 1rem; border: none; border-radius: 50px; cursor: pointer; color: white; font-weight: bold; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center; font-size: 0.9rem; background: var(--primary); }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-approve { background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); }
+        .btn-reject { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+        .btn-delete { background: #64748b; }
+        .btn-delete:hover { background: #475569; }
+        .main-header {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            position: sticky; top: 0; z-index: 100; /* Sticky Header */
+        }
+        .main-header h1 {
+            margin: 0;
+            flex-grow: 1;
+        }
+        .header-actions, .recruit-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .header-actions { flex-shrink: 0; }
+        .status { font-weight: bold; }
+        .status.Approved { color: #22c55e; }
+        .status.Rejected { color: #ef4444; }
+        .status.Pending { color: #ff9933; }
+        
+        /* Log Styles */
+        .log-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1.5rem; margin-top: 1rem; }
+        .log-card { background: #f1f5f9; padding: 0.5rem; border-radius: 0.5rem; text-align: center; }
+        .log-img { width: 100%; height: auto; border-radius: 0.25rem; border: 1px solid #cbd5e1; }
+        .log-meta { font-size: 0.8rem; color: #64748b; margin-top: 0.5rem; }
+        .section-title { font-size: 1.5rem; margin-bottom: 1rem; color: var(--text); border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; }
+        .clear-btn { background: #64748b; font-size: 0.8rem; margin-left: 10px; }
+        
+        /* Gallery Log Styles */
+        .gallery-log-list { list-style: none; padding: 0; margin-top: 1rem; }
+        .gallery-log-item { padding: 0.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 0.9rem; }
+
+        /* Mobile Optimizations */
+        @media (max-width: 600px) {
+            body { padding: 1rem; }
+            .container { padding: 1rem; }
+            .admin-container { padding: 0; }
+            h1 { font-size: 1.5rem; text-align: left; }
+            .main-header { justify-content: flex-start; }
+            .header-actions { width: 100%; }
+            .header-actions .btn { flex: 1; }
+            .recruit-item { 
+                flex-direction: column; 
+                align-items: flex-start; 
+                gap: 0.8rem; 
+            }
+            .recruit-actions { width: 100%; }
+            .recruit-actions .btn { flex: 1; }
+            .recruit-actions .status { margin-right: auto; } /* Push delete button to the end */
+            .log-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+        }
+        /* Blog Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; border-radius: 1rem; width: 95%; max-width: 600px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+        .modal-header { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: white; }
+        .modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; }
+        .modal-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--border); background: #f8fafc; text-align: right; display: flex; justify-content: flex-end; gap: 0.5rem; }
+        .form-input { width: 100%; padding: 0.8rem; margin-bottom: 1rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-family: inherit; }
+        
+        /* Toast Notifications */
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 10000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: white; color: #333; padding: 1rem 1.5rem; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border-left: 5px solid var(--primary); display: flex; align-items: center; justify-content: space-between; min-width: 300px; animation: slideIn 0.3s ease-out forwards; }
+        .toast.error { border-left-color: #ef4444; }
+        .toast.success { border-left-color: #22c55e; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+        .form-row { display: flex; gap: 1rem; margin-bottom: 1rem; }
+        
+        .blog-thumb { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; margin-right: 1rem; }
+        .recruit-info-row { display: flex; align-items: center; }
+    </style>
+</head>
+<body>
+    <div id="mainContent" style="display:none;">
+        <div class="main-header">
+            <h1>Recruitment Requests</h1>
+            <div class="header-actions">
+                <button class="btn" style="background: var(--primary);" onclick="openBlogForm()">+ New Blog</button>
+                <button class="btn" style="background: #ef4444;" onclick="logout()">Logout</button>
+            </div>
+        </div>
+        
+        <div class="admin-container">
+            <!-- Dashboard Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info"><h3 id="statPending">0</h3><p>Pending Requests</p></div>
+                    <div class="stat-icon">⏳</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info"><h3 id="statTotal">0</h3><p>Total Soldiers</p></div>
+                    <div class="stat-icon">🛡️</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info"><h3 id="statBlogs">0</h3><p>Published Blogs</p></div>
+                    <div class="stat-icon">📰</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info"><h3 id="statVisitors">0</h3><p>Security Logs</p></div>
+                    <div class="stat-icon">📷</div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('requests')">📝 Requests</button>
+                <button class="tab-btn" onclick="switchTab('blogs')">📰 Blogs</button>
+                <button class="tab-btn" onclick="switchTab('security')">📷 Security</button>
+                <button class="tab-btn" onclick="switchTab('gallery')">🖼️ Gallery Log</button>
+            </div>
+
+            <!-- Tab Content: Requests -->
+            <div class="card active" id="tab-requests">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem;">
+                    <h2 style="margin:0; font-size:1.5rem;">Recruitment Requests</h2>
+                    <button class="btn" style="font-size:0.8rem; background:#64748b;" onclick="loadRecruits()">↻ Refresh</button>
+                </div>
+                <div id="recruitsList"></div>
+            </div>
+
+            <!-- Tab Content: Blogs -->
+            <div class="card" id="tab-blogs">
+                <h2 class="section-title">Manage Blog Posts</h2>
+                <div id="blogList"></div>
+            </div>
+
+            <!-- Tab Content: Security -->
+            <div class="card" id="tab-security">
+                <h2 class="section-title">Security Logs (Visitor Photos) <button class="btn clear-btn" onclick="clearLogs()">Clear Logs</button></h2>
+                <div id="securityLogs" class="log-grid"></div>
+            </div>
+
+            <!-- Tab Content: Gallery -->
+            <div class="card" id="tab-gallery">
+                <h2 class="section-title">Gallery Access Logs <button class="btn clear-btn" onclick="clearGalleryLogs()">Clear Logs</button></h2>
+                <ul id="galleryLogs" class="gallery-log-list"></ul>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="index.html" style="color: #64748b; text-decoration: none;">&larr; Back to Website</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Blog Modal -->
+    <div id="blogModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle" style="color: var(--primary); margin: 0; font-size: 1.25rem;">New Blog Post</h2>
+                <button onclick="closeBlogForm()" style="background: none; border: none; color: #64748b; cursor: pointer; font-size: 1.5rem; padding: 0;">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <input type="text" id="postImage" class="form-input" placeholder="Image URL (optional)">
+                <input type="text" id="postAuthor" class="form-input" placeholder="Author Name (e.g. Commander)">
+                
+                <div class="form-row">
+                    <input type="text" id="postDate" class="form-input" placeholder="Date (e.g. 12/05/2024)" style="margin-bottom:0; flex: 2;">
+                    <label style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.5rem; cursor: pointer; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-weight: 500;">
+                        <input type="checkbox" id="postPinned"> Pin Post
+                    </label>
+                </div>
+                <div class="form-row">
+                    <input type="number" id="postViews" class="form-input" placeholder="Views" style="margin-bottom:0;">
+                    <input type="number" id="postLikes" class="form-input" placeholder="Likes" style="margin-bottom:0;">
+                </div>
+
+                <h4 style="margin: 1rem 0 0.5rem; color: var(--primary); border-bottom: 1px solid #e2e8f0;">English Content</h4>
+                <div id="enInputs">
+                    <input type="text" id="postTitle" class="form-input" placeholder="Title (English)">
+                    <input type="text" id="postCategory" class="form-input" placeholder="Category (English)">
+                    <textarea id="postDesc" class="form-input" rows="5" placeholder="Content (English)"></textarea>
+                </div>
+
+                <h4 style="margin: 1rem 0 0.5rem; color: var(--primary); border-bottom: 1px solid #e2e8f0;">Hindi Content (Optional)</h4>
+                <div id="hiInputs">
+                    <input type="text" id="postTitleHi" class="form-input" placeholder="शीर्षक (Hindi Title)">
+                    <input type="text" id="postCategoryHi" class="form-input" placeholder="श्रेणी (Hindi Category)">
+                    <textarea id="postDescHi" class="form-input" rows="5" placeholder="विवरण (Hindi Content)"></textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn" style="background: #64748b;" onclick="closeBlogForm()">Cancel</button>
+                <button class="btn" id="modalDeleteBtn" style="background: #ef4444; display: none;" onclick="deleteCurrentPost()">Delete</button>
+                <button class="btn" onclick="savePost()">Publish</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <script>
+        // Toast Notification Function
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.animation = 'slideOut 0.3s ease-in forwards'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        // Password Protection
+        let currentAdminPass = "";
+        const passwordInput = prompt("Enter Admin Password:");
+        if (passwordInput) {
+            const password = passwordInput.trim().toLowerCase();
+            // Check password (encoded version of "raam")
+            if (btoa(password) === "cmFhbQ==") {
+                currentAdminPass = password; // Store to send to server
+                document.getElementById('mainContent').style.display = 'block';
+                loadRecruits();
+                loadSecurityLogs();
+                loadGalleryLogs();
+                seedSampleBlogs(); // Auto-add sample blogs if empty
+                loadBlogs();
+            } else {
+                alert("Access Denied"); // Alert is fine here as DOM isn't fully ready/visible
+                window.location.href = "index.html";
+            }
+        } else {
+            window.location.href = "index.html";
+        }
+
+        // Security: Prevent XSS attacks by escaping HTML characters
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Tab Switching Logic
+        window.switchTab = (tabName) => {
+            // Hide all cards
+            document.querySelectorAll('.card').forEach(el => el.classList.remove('active'));
+            // Deactivate all buttons
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            // Show selected
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        async function loadRecruits() {
+            const list = document.getElementById('recruitsList');
+            
+            let recruits = [];
+            try {
+                const res = await fetch('/api/recruits', {
+                    headers: { 'x-admin-pass': currentAdminPass }
+                });
+                recruits = await res.json();
+            } catch (error) {
+                console.error("Failed to load recruits", error);
+            }
+
+            list.innerHTML = '';
+
+            if (recruits.length === 0) {
+                document.getElementById('statPending').innerText = '0';
+                document.getElementById('statTotal').innerText = '0';
+                list.innerHTML = '<p style="text-align:center; color:#64748b;">No requests found.</p>';
+                return;
+            }
+            
+            // Update Stats
+            const pendingCount = recruits.filter(r => r.status === 'Pending').length;
+            document.getElementById('statPending').innerText = pendingCount;
+            document.getElementById('statTotal').innerText = recruits.length;
+
+            recruits.forEach((r, i) => {
+                const div = document.createElement('div');
+                div.className = 'recruit-item';
+                
+                const deleteBtn = `<button class="btn btn-delete" onclick="deleteUser(${i})">Delete</button>`;
+                let actions = '';
+
+                if (r.status === 'Pending') {
+                    actions = `
+                        <div class="recruit-actions">
+                            <button class="btn btn-approve" onclick="updateStatus(${i}, 'Approved')">Accept</button>
+                            <button class="btn btn-reject" onclick="updateStatus(${i}, 'Rejected')">Reject</button>
+                            ${deleteBtn}
+                        </div>
+                    `;
+                } else {
+                    actions = `<div class="recruit-actions">
+                        <span class="status ${r.status}">${r.status}</span>${deleteBtn}
+                    </div>`;
+                }
+
+                div.innerHTML = `
+                    <div class="recruit-info">
+                        <span class="recruit-name">${escapeHtml(r.name)}</span>
+                        <span class="recruit-phone">${escapeHtml(r.phone)}</span>
+                    </div>
+                    ${actions}
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function loadSecurityLogs() {
+            const logs = JSON.parse(localStorage.getItem('satyug_security_logs')) || [];
+            const grid = document.getElementById('securityLogs');
+            grid.innerHTML = '';
+
+            if (logs.length === 0) {
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align:center; color:#64748b;">No visitor logs yet.</p>';
+                return;
+            }
+
+            logs.forEach(log => {
+                const div = document.createElement('div');
+                div.className = 'log-card';
+                div.innerHTML = `
+                    <img src="${log.image}" class="log-img" alt="Visitor">
+                    <div class="recruit-name" style="font-size: 0.9rem; margin-top: 5px;">${escapeHtml(log.name)}</div>
+                    <div class="log-meta">${log.time}</div>
+                `;
+                grid.appendChild(div);
+            });
+            document.getElementById('statVisitors').innerText = logs.length;
+        }
+
+        function loadGalleryLogs() {
+            const logs = JSON.parse(localStorage.getItem('satyug_gallery_logs')) || [];
+            const list = document.getElementById('galleryLogs');
+            list.innerHTML = '';
+
+            if (logs.length === 0) {
+                list.innerHTML = '<li style="text-align:center; color:#64748b;">No gallery access logs yet.</li>';
+                return;
+            }
+
+            logs.forEach(log => {
+                const li = document.createElement('li');
+                li.className = 'gallery-log-item';
+                li.innerHTML = `
+                    <span style="font-weight:bold;">${escapeHtml(log.name)}</span>
+                    <span style="color:#64748b;">${log.time}</span>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function seedSampleBlogs() {
+            let blogs = JSON.parse(localStorage.getItem('satyug_blogs')) || [];
+            
+            const samples = [
+                {
+                    id: 1715423000001,
+                    title: "The Science Behind Temple Bells",
+                    titleHi: "मंदिर की घंटियों के पीछे का विज्ञान",
+                    image: "https://images.unsplash.com/photo-1563204859-f9c349887754?q=80&w=2070&auto=format&fit=crop",
+                    author: "Commander",
+                    category: "Culture",
+                    categoryHi: "संस्कृति",
+                    desc: "Have you ever wondered why we ring bells before entering the inner sanctum of a temple? It is not just a ritual. The bells are made scientifically using a specific ratio of metals like cadmium, lead, copper, zinc, nickel, chromium, and manganese.\n\nWhen rung, the bell produces a distinct sound that synchronizes our Left and Right brain hemispheres. The sharp and enduring sound echoes for a minimum of 7 seconds in echo mode, which is enough to touch your seven healing centers or chakras in your body. The moment the bell rings, your brain is emptied of all thoughts, and you enter a state of sharp awareness/focus.",
+                    descHi: "क्या आपने कभी सोचा है कि मंदिर के गर्भगृह में प्रवेश करने से पहले हम घंटी क्यों बजाते हैं? यह केवल एक अनुष्ठान नहीं है। घंटियों को वैज्ञानिक रूप से कैडमियम, सीसा, तांबा, जस्ता, निकल, क्रोमियम और मैंगनीज जैसी धातुओं के विशिष्ट अनुपात का उपयोग करके बनाया जाता है।\n\nजब बजाया जाता है, तो घंटी एक अलग ध्वनि उत्पन्न करती है जो हमारे बाएं और दाएं मस्तिष्क के गोलार्द्धों को सिंक्रनाइज़ करती है। तेज और स्थायी ध्वनि गूंज मोड में न्यूनतम 7 सेकंड तक गूंजती है, जो आपके शरीर में आपके सात उपचार केंद्रों या चक्रों को छूने के लिए पर्याप्त है। जिस क्षण घंटी बजती है, आपका मस्तिष्क सभी विचारों से खाली हो जाता है, और आप तेज जागरूकता/फोकस की स्थिति में प्रवेश करते हैं।",
+                    date: new Date().toLocaleDateString(),
+                    likes: 108,
+                    pinned: true,
+                    views: 1250
+                },
+                {
+                    id: 1715423000002,
+                    title: "Chanakya Niti: Leadership Lessons",
+                    titleHi: "चाणक्य नीति: नेतृत्व के सबक",
+                    image: "https://images.unsplash.com/photo-1620608552309-322849e7b231?q=80&w=2070&auto=format&fit=crop",
+                    author: "Acharya",
+                    category: "Wisdom",
+                    categoryHi: "ज्ञान",
+                    desc: "Acharya Chanakya was an ancient Indian teacher, philosopher, economist, jurist, and royal advisor. He is traditionally identified as Kauṭilya or Vishnugupta, who authored the ancient Indian political treatise, the Arthashastra.\n\nKey Lessons:\n1. Learn from others' mistakes: You can't live long enough to make them all yourself.\n2. Education is your best friend: An educated person is respected everywhere. Education beats beauty and youth.\n3. Before you start some work, ask yourself three questions: Why am I doing it? What the results might be? And will I be successful? Only when you think deeply and find satisfactory answers to these questions, go ahead.",
+                    descHi: "आचार्य चाणक्य एक प्राचीन भारतीय शिक्षक, दार्शनिक, अर्थशास्त्री, न्यायविद और शाही सलाहकार थे। उन्हें पारंपरिक रूप से कौटिल्य या विष्णुगुप्त के रूप में पहचाना जाता है, जिन्होंने प्राचीन भारतीय राजनीतिक ग्रंथ, अर्थशास्त्र की रचना की थी।\n\nमुख्य सबक:\n1. दूसरों की गलतियों से सीखें: आप उन सभी को स्वयं करने के लिए पर्याप्त समय तक जीवित नहीं रह सकते।\n2. शिक्षा आपकी सबसे अच्छी दोस्त है: एक शिक्षित व्यक्ति का हर जगह सम्मान किया जाता है। शिक्षा सुंदरता और जवानी को हरा देती है।\n3. कोई काम शुरू करने से पहले खुद से तीन सवाल पूछें: मैं यह क्यों कर रहा हूं? परिणाम क्या हो सकते हैं? और क्या मैं सफल होऊंगा? जब आप गहराई से सोचते हैं और इन सवालों के संतोषजनक उत्तर पाते हैं, तभी आगे बढ़ें।",
+                    date: new Date().toLocaleDateString(),
+                    likes: 85,
+                    pinned: false,
+                    views: 900
+                },
+                {
+                    id: 1715423000003,
+                    title: "Major Shaitan Singh: Hero of Rezang La",
+                    titleHi: "मेजर शैतान सिंह: रेजांग ला के नायक",
+                    image: "https://images.unsplash.com/photo-1579912068134-2e63d8d21b3a?q=80&w=2070&auto=format&fit=crop",
+                    author: "Admin",
+                    category: "Valor",
+                    categoryHi: "वीरता",
+                    desc: "The Battle of Rezang La in 1962 is one of the greatest last stands in military history. Major Shaitan Singh led 'C' Company of 13 Kumaon Regiment. 120 Indian soldiers fought against thousands of Chinese troops.\n\nDespite being heavily outnumbered and having no artillery support, Major Shaitan Singh moved from post to post, boosting the morale of his men. He was seriously wounded but refused to be evacuated. He continued to fight until he succumbed to his injuries. For his unshakeable courage, he was awarded the Param Vir Chakra posthumously.",
+                    descHi: "1962 में रेजांग ला की लड़ाई सैन्य इतिहास के सबसे महान अंतिम मोर्चों में से एक है। मेजर शैतान सिंह ने 13 कुमाऊं रेजिमेंट की 'सी' कंपनी का नेतृत्व किया। 120 भारतीय सैनिकों ने हजारों चीनी सैनिकों के खिलाफ लड़ाई लड़ी।\n\nभारी संख्या में कम होने और कोई तोपखाना समर्थन न होने के बावजूद, मेजर शैतान सिंह एक पोस्ट से दूसरी पोस्ट पर गए, अपने लोगों का मनोबल बढ़ाया। वह गंभीर रूप से घायल हो गए थे लेकिन उन्होंने निकाले जाने से इनकार कर दिया। वह तब तक लड़ते रहे जब तक कि उन्होंने अपनी चोटों के कारण दम नहीं तोड़ दिया। उनके अटूट साहस के लिए, उन्हें मरणोपरांत परम वीर चक्र से सम्मानित किया गया।",
+                    date: new Date().toLocaleDateString(),
+                    likes: 150,
+                    pinned: false,
+                    views: 2000
+                },
+                {
+                    id: 1715423000004,
+                    title: "The Power of Om (ॐ)",
+                    titleHi: "ॐ (ओम) की दिव्य शक्ति",
+                    image: "https://images.unsplash.com/photo-1604815822368-80b621539660?q=80&w=2070&auto=format&fit=crop",
+                    author: "Sadhu",
+                    category: "Spirituality",
+                    categoryHi: "आध्यात्मिकता",
+                    desc: "Om (ॐ) is considered the first sound of the universe. It is not just a religious symbol but a cosmic vibration that resonates with the natural frequency of the universe (432 Hz). Chanting Om has profound psychological and physiological benefits.\n\nScientific studies suggest that chanting Om calms the nervous system, reduces stress, and improves concentration. It balances the chakras and helps in connecting with the inner self. It is the bridge between the physical and the spiritual world.",
+                    descHi: "ओम (ॐ) को ब्रह्मांड की पहली ध्वनि माना जाता है। यह केवल एक धार्मिक प्रतीक नहीं है बल्कि एक लौकिक कंपन है जो ब्रह्मांड की प्राकृतिक आवृत्ति (432 हर्ट्ज) के साथ गूंजता है। ओम का जाप करने के गहरे मनोवैज्ञानिक और शारीरिक लाभ हैं।\n\nवैज्ञानिक अध्ययनों से पता चलता है कि ओम का जाप तंत्रिका तंत्र को शांत करता है, तनाव को कम करता है और एकाग्रता में सुधार करता है। यह चक्रों को संतुलित करता है और आंतरिक स्व के साथ जुड़ने में मदद करता है। यह भौतिक और आध्यात्मिक दुनिया के बीच का पुल है।",
+                    date: new Date().toLocaleDateString(),
+                    likes: 210,
+                    pinned: false,
+                    views: 3100
+                },
+                {
+                    id: 1715423000005,
+                    title: "Bhagavad Gita: The Ultimate Guide",
+                    titleHi: "भगवद गीता: जीवन का मार्गदर्शक",
+                    image: "https://images.unsplash.com/photo-1623345805780-8f01b714d282?q=80&w=2070&auto=format&fit=crop",
+                    author: "Krishna Bhakt",
+                    category: "Wisdom",
+                    categoryHi: "ज्ञान",
+                    desc: "The Bhagavad Gita is a conversation between Lord Krishna and Arjuna on the battlefield of Kurukshetra. It addresses the moral dilemmas and the struggles of life. It teaches Nishkama Karma - performing one's duty without attachment to the results.\n\nKrishna says, 'You have the right to perform your prescribed duties, but you are not entitled to the fruits of your actions.' This wisdom helps us stay focused and peaceful in a chaotic world.",
+                    descHi: "भगवद गीता कुरुक्षेत्र के युद्ध के मैदान में भगवान कृष्ण और अर्जुन के बीच का संवाद है। यह नैतिक दुविधाओं और जीवन के संघर्षों को संबोधित करता है। यह निष्काम कर्म सिखाता है - परिणामों के प्रति आसक्ति के बिना अपना कर्तव्य निभाना।\n\nकृष्ण कहते हैं, 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन' (आपको अपने निर्धारित कर्तव्यों का पालन करने का अधिकार है, लेकिन आप अपने कार्यों के फल के हकदार नहीं हैं)। यह ज्ञान हमें अराजक दुनिया में केंद्रित और शांत रहने में मदद करता है।",
+                    date: new Date().toLocaleDateString(),
+                    likes: 350,
+                    pinned: false,
+                    views: 5000
+                },
+                {
+                    id: 1715423000006,
+                    title: "Ayurveda: The Science of Life",
+                    titleHi: "आयुर्वेद: जीवन का विज्ञान",
+                    image: "https://images.unsplash.com/photo-1600618528240-fb9fc964b853?q=80&w=2070&auto=format&fit=crop",
+                    author: "Vaidya",
+                    category: "Health",
+                    categoryHi: "स्वास्थ्य",
+                    desc: "Ayurveda is one of the world's oldest holistic healing systems, developed more than 3,000 years ago in India. It is based on the belief that health and wellness depend on a delicate balance between the mind, body, and spirit.\n\nUnlike modern medicine which often treats symptoms, Ayurveda treats the root cause. It uses diet, herbal remedies, massage therapy, yoga, and meditation to maintain balance among the three Doshas: Vata, Pitta, and Kapha.",
+                    descHi: "आयुर्वेद दुनिया की सबसे पुरानी समग्र चिकित्सा प्रणालियों में से एक है, जो 3,000 साल से भी पहले भारत में विकसित हुई थी। यह इस विश्वास पर आधारित है कि स्वास्थ्य और कल्याण मन, शरीर और आत्मा के बीच एक नाजुक संतुलन पर निर्भर करता है।\n\nआधुनिक चिकित्सा के विपरीत जो अक्सर लक्षणों का इलाज करती है, आयुर्वेद मूल कारण का इलाज करता है। यह तीन दोषों: वात, पित्त और कफ के बीच संतुलन बनाए रखने के लिए आहार, हर्बल उपचार, मालिश चिकित्सा, योग और ध्यान का उपयोग करता है।",
+                    date: new Date().toLocaleDateString(),
+                    likes: 180,
+                    pinned: false,
+                    views: 1800
+                }
+            ];
+
+            let added = false;
+            samples.forEach(sample => {
+                if (!blogs.some(b => b.id === sample.id)) {
+                    blogs.push(sample);
+                    added = true;
+                }
+            });
+
+            if (added) {
+                localStorage.setItem('satyug_blogs', JSON.stringify(blogs));
+            }
+        }
+
+        function loadBlogs() {
+            const blogs = JSON.parse(localStorage.getItem('satyug_blogs')) || [];
+            const list = document.getElementById('blogList');
+            list.innerHTML = '';
+
+            if (blogs.length === 0) {
+                list.innerHTML = '<p style="text-align:center; color:#64748b;">No blog posts found.</p>';
+                return;
+            }
+            
+            // Update Stats
+            document.getElementById('statBlogs').innerText = blogs.length;
+
+            blogs.forEach((blog, index) => {
+                const div = document.createElement('div');
+                div.className = 'recruit-item';
+
+                const isPinned = blog.pinned === true;
+                const pinBtnText = isPinned ? 'Unpin' : 'Pin';
+                const pinBtnStyle = isPinned ? 'background: #0ea5e9;' : 'background: #94a3b8;'; // Blue for unpin, gray for pin
+                const pinIcon = isPinned ? '📌 ' : '';
+                const imgSrc = blog.image && blog.image.startsWith('http') ? blog.image : 'https://via.placeholder.com/60';
+
+                div.innerHTML = `
+                    <div class="recruit-info recruit-info-row">
+                        <img src="${imgSrc}" class="blog-thumb" alt="Thumb">
+                        <div style="display:flex; flex-direction:column;">
+                            <span class="recruit-name">${pinIcon}${escapeHtml(blog.title)}</span>
+                            <span class="recruit-phone" style="font-size:0.8rem;">${blog.date} | 👁️ ${blog.views || 0} Views</span>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn" style="${pinBtnStyle} margin-right: 0.5rem;" onclick="togglePin(${blog.id})">${pinBtnText}</button>
+                        <button class="btn" style="background: #3b82f6; margin-right: 0.5rem;" onclick="editPost(${blog.id})">Edit</button>
+                        <button class="btn btn-delete" onclick="deletePost(${blog.id})">Delete</button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        window.clearLogs = () => {
+            if(confirm("Delete all security photos?")) {
+                localStorage.removeItem('satyug_security_logs');
+                loadSecurityLogs();
+            }
+        }
+
+        window.clearGalleryLogs = () => {
+            if(confirm("Delete all gallery access logs?")) {
+                localStorage.removeItem('satyug_gallery_logs');
+                loadGalleryLogs();
+            }
+        }
+
+        window.updateStatus = (index, status) => {
+            fetch(`/api/recruits/${index}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'x-admin-pass': currentAdminPass },
+                body: JSON.stringify({ status: status })
+            }).then(() => loadRecruits());
+        }
+
+        window.deleteUser = (index) => {
+            if(confirm("Are you sure you want to delete this user?")) {
+                fetch(`/api/recruits/${index}`, {
+                    method: 'DELETE',
+                    headers: { 'x-admin-pass': currentAdminPass }
+                }).then(() => loadRecruits());
+            }
+        }
+
+        window.deletePost = (id) => {
+            if(confirm("Are you sure you want to delete this post?")) {
+                let blogs = JSON.parse(localStorage.getItem('satyug_blogs')) || [];
+                const index = blogs.findIndex(b => b.id === id);
+                if (index === -1) return alert('Post not found.');
+
+                blogs.splice(index, 1);
+                localStorage.setItem('satyug_blogs', JSON.stringify(blogs));
+                loadBlogs();
+            }
+        }
+
+        window.togglePin = (id) => {
+            let blogs = JSON.parse(localStorage.getItem('satyug_blogs')) || [];
+            const index = blogs.findIndex(b => b.id === id);
+            if (index === -1) return alert('Post not found.');
+
+            // Toggle the pinned status
+            blogs[index].pinned = !blogs[index].pinned;
+
+            // Re-sort the array to bring pinned items to the top
+            blogs.sort((a, b) => (b.pinned === true) - (a.pinned === true));
+
+            localStorage.setItem('satyug_blogs', JSON.stringify(blogs));
+            loadBlogs();
+        }
+
+        window.logout = () => {
+            window.location.href = "index.html";
+        }
+
+        let editingPostId = null;
+
+        // Blog Functions
+        window.openBlogForm = () => {
+            editingPostId = null;
+            document.getElementById('modalTitle').innerText = "New Blog Post";
+            document.getElementById('postTitle').value = '';
+            document.getElementById('postTitleHi').value = '';
+            document.getElementById('postImage').value = '';
+            document.getElementById('postAuthor').value = 'Commander';
+            document.getElementById('postDate').value = new Date().toLocaleDateString();
+            document.getElementById('postPinned').checked = false;
+            document.getElementById('postViews').value = '0';
+            document.getElementById('postLikes').value = '0';
+            document.getElementById('postCategory').value = '';
+            document.getElementById('postCategoryHi').value = '';
+            document.getElementById('postDesc').value = '';
+            document.getElementById('postDescHi').value = '';
+            
+            document.getElementById('modalDeleteBtn').style.display = 'none';
+            document.getElementById('blogModal').style.display = 'flex';
+        }
+
+        window.closeBlogForm = () => {
+            document.getElementById('blogModal').style.display = 'none';
+        }
+
+        window.editPost = (id) => {
+            const blogs = JSON.parse(localStorage.getItem('satyug_blogs')) || [];
+            const index = blogs.findIndex(b => b.id === id);
+            if (index === -1) return alert('Post not found.');
+            const blog = blogs[index];
+
+            editingPostId = id;
+            document.getElementById('modalTitle').innerText = "Edit Blog Post";
+            document.getElementById('postTitle').value = blog.title;
+            document.getElementById('postTitleHi').value = blog.titleHi || '';
+            document.getElementById('postImage').value = blog.image;
+            document.getElementById('postAuthor').value = blog.author || 'Commander';
+            document.getElementById('postDate').value = blog.date;
+            document.getElementById('postPinned').checked = blog.pinned || false;
+            document.getElementById('postViews').value = blog.views || 0;
+            document.getElementById('postLikes').value = blog.likes || 0;
+            document.getElementById('postCategory').value = blog.category || 'General';
+            document.getElementById('postCategoryHi').value = blog.categoryHi || '';
+            document.getElementById('postDesc').value = blog.desc;
+            document.getElementById('postDescHi').value = blog.descHi || '';
+            document.getElementById('modalDeleteBtn').style.display = 'inline-block';
+            document.getElementById('blogModal').style.display = 'flex';
+        }
+
+        window.deleteCurrentPost = () => {
+            if (editingPostId) {
+                if(confirm("Are you sure you want to delete this post?")) {
+                    let blogs = JSON.parse(localStorage.getItem('satyug_blogs')) || [];
+                    const index = blogs.findIndex(b => b.id === editingPostId);
+                    if (index > -1) blogs.splice(index, 1);
+                    localStorage.setItem('satyug_blogs', JSON.stringify(blogs));
+                    closeBlogForm();
+                    loadBlogs();
+            showToast("Post deleted successfully", "success");
+                }
+            }
+        }
+
+        window.savePost = () => {
+            const title = document.getElementById('postTitle').value;
+            const image = document.getElementById('postImage').value || 'https://via.placeholder.com/400x200?text=No+Image';
+            const author = document.getElementById('postAuthor').value || 'Commander';
+            const category = document.getElementById('postCategory').value || 'General';
+            const categoryHi = document.getElementById('postCategoryHi').value || category;
+            const desc = document.getElementById('postDesc').value;
+            const titleHi = document.getElementById('postTitleHi').value || title; // Fallback to English
+            const descHi = document.getElementById('postDescHi').value || desc; // Fallback to English
+            const date = document.getElementById('postDate').value || new Date().toLocaleDateString();
+            const pinned = document.getElementById('postPinned').checked;
+            const views = parseInt(document.getElementById('postViews').value) || 0;
+            const likes = parseInt(document.getElementById('postLikes').value) || 0;
+
+            if (!title || !desc) return showToast("Title and Content are required!", "error");
+
+            const blogs = JSON.parse(localStorage.getItem('satyug_blogs')) || [];
+            
+            if (editingPostId) {
+                // Update existing post while preserving likes and date
+                const index = blogs.findIndex(b => b.id === editingPostId);
+                if (index > -1) {
+                    blogs[index] = { 
+                    ...blogs[index], // Keep existing properties like id, likes, date
+                    title, titleHi, image, author,
+                    category, categoryHi, desc, descHi,
+                    date, pinned, views, likes
+                };}
+                showToast("Blog Post Updated Successfully!");
+            } else {
+                blogs.unshift({ id: Date.now(), title, titleHi, image, author, category, categoryHi, desc, descHi, date, likes, pinned, views });
+                showToast("Blog Post Published Successfully!");
+            }
+
+            localStorage.setItem('satyug_blogs', JSON.stringify(blogs));
+
+            closeBlogForm();
+            loadBlogs();
+            
+            // Reset Form
+            document.getElementById('postTitle').value = '';
+            document.getElementById('postTitleHi').value = '';
+            document.getElementById('postImage').value = '';
+            document.getElementById('postAuthor').value = '';
+            document.getElementById('postDate').value = '';
+            document.getElementById('postPinned').checked = false;
+            document.getElementById('postViews').value = '';
+            document.getElementById('postLikes').value = '';
+            document.getElementById('postCategory').value = '';
+            document.getElementById('postCategoryHi').value = '';
+            document.getElementById('postDesc').value = '';
+            document.getElementById('postDescHi').value = '';
+        }
+    </script>
+</body>
+</html>
